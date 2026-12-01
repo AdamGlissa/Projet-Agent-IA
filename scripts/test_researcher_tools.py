@@ -12,6 +12,7 @@ by run_id.
 from __future__ import annotations
 
 import argparse
+import io
 import logging
 import sys
 import time
@@ -29,7 +30,8 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=2, help="real papers to index (2-3)")
     parser.add_argument("--run-id", default="test-run")
     args = parser.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console is cp1252
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console is cp1252
     logging.basicConfig(level=logging.INFO, format="  [%(levelname)s] %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
@@ -55,6 +57,7 @@ def main() -> None:
     stored = collection.get(where={"run_id": args.run_id}, include=["metadatas"])
     print(f"   {len(stored['ids'])} chunks stored for run_id={args.run_id!r}")
     assert len(stored["ids"]) == report["chunks"], "chunk count mismatch"
+    assert stored["metadatas"], "no metadata stored"
     print(f"   metadata sample: {stored['metadatas'][0]}")
 
     question = "How does contrastive learning build image representations?"
@@ -64,6 +67,7 @@ def main() -> None:
         where={"run_id": args.run_id},
     )
     print(f"   top-3 for {question!r}:")
+    assert hits["documents"] and hits["metadatas"] and hits["distances"], "empty query result"
     for doc, meta, dist in zip(hits["documents"][0], hits["metadatas"][0], hits["distances"][0]):
         print(f"   - [{meta['arxiv_id']} #{meta['chunk_index']}, {meta['source']}, d={dist:.3f}] {doc[:100]}...")
     print("\nAll checks passed.")
