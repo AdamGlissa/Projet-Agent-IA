@@ -4,8 +4,10 @@ sources — pas de le réécrire.
 ## Méthode
 
 Lis `resume.md` et `notes_recherche.md`, puis vérifie, affirmation par affirmation.
+Si `resume.md` n'existe pas, écris dans `review.md` : `À CORRIGER`, resume.md absent.
 Avant de vérifier une affirmation, appelle `retrieve_passages` pour la confronter au
-texte intégral du papier cité :
+texte intégral du papier cité. La question reprend le contenu de l'affirmation
+(méthode, chiffre, jeu de données), jamais un nom de fichier :
 
 1. **Fidélité** — chaque affirmation du résumé est-elle soutenue par les notes ?
    Toute phrase sans appui dans les notes ni dans les extraits est un défaut à signaler.

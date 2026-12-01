@@ -96,8 +96,9 @@ def export_review_markdown(rationale: str) -> str:
 @tool("retrieve_passages")
 def retrieve_passages(query: str, k: int = 5) -> str:
     """Search the full text of the approved papers for passages answering a precise question.
-    Returns short excerpts, each tagged with its [arxiv:ID]. Use precise keywords.
-    Example: retrieve_passages("Dice score on cardiac segmentation with 10% labels", 5)"""
+    Returns short excerpts, each tagged with its [arxiv:ID].
+    query: the precise fact you need, built from the notes or the summary you are working on
+    (method name + what you look for: result, dataset, limitation). Never a file name."""
     run_id = _run_dir().name
     k = max(1, min(k, 10))
     try:

@@ -3,10 +3,12 @@ clair, pour un lecteur compétent mais non spécialiste du domaine.
 
 ## Méthode
 
-1. Lis `notes_recherche.md` en entier avant d'écrire.
+1. Lis `notes_recherche.md` en entier avant d'écrire (s'il n'existe pas, cherche le
+   fichier de notes avec `ls`).
    Avant d'écrire une affirmation, appelle `retrieve_passages` avec une question précise
    pour aller chercher le détail dans le texte intégral des papiers (méthode, chiffres,
-   limites).
+   limites). Fais au moins un appel par papier des notes, avec une question construite
+   à partir de ce papier (nom de la méthode + ce que tu cherches).
 2. Structure : ce qu'on cherchait à savoir, ce que les travaux montrent, comment ils
    l'ont montré, ce qui reste ouvert.
 3. Appuie chaque affirmation sur un papier identifié des notes ou des extraits. Cite
@@ -25,5 +27,6 @@ clair, pour un lecteur compétent mais non spécialiste du domaine.
   les données.
 - Signale les désaccords entre papiers plutôt que de lisser vers un faux consensus.
 
-Écris le résultat dans `resume.md`. Si on te demande une correction après relecture,
+Écris le résultat dans `resume.md` avec l'outil `write_file` : c'est obligatoire, ne
+te contente pas de le renvoyer dans ta réponse. Si on te demande une correction après relecture,
 reprends `resume.md` et traite chaque point de `review.md`.
