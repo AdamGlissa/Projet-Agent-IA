@@ -21,6 +21,7 @@ import io
 import logging
 import re
 import unicodedata
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
@@ -65,10 +66,10 @@ def get_collection() -> chromadb.Collection:
     )
 
 
-def embed_texts(texts: list[str], kind: Literal["document", "query"] = "document") -> list[list[float]]:
+def embed_texts(texts: list[str], kind: Literal["document", "query"] = "document") -> list[Sequence[float]]:
     """Embed texts with nomic-embed-text, adding the prefix nomic expects for `kind`."""
     client = ollama.Client()
-    vectors: list[list[float]] = []
+    vectors: list[Sequence[float]] = []
     for i in range(0, len(texts), EMBED_BATCH):
         batch = [_PREFIX[kind] + t for t in texts[i : i + EMBED_BATCH]]
         try:
