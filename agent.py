@@ -13,6 +13,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from subagents import SUBAGENTS
 from system_prompts import load_prompt
+from tools.agent_tools import export_review_markdown
 
 from langchain.chat_models import init_chat_model
 
@@ -34,7 +35,13 @@ def build_agent(run_dir: Path):
     return create_deep_agent(
         model=MODEL,
         system_prompt=load_prompt("orchestrator"),
+        tools=[export_review_markdown],
         subagents=SUBAGENTS,
         backend=FilesystemBackend(root_dir=str(run_dir), virtual_mode=True),
+        # Validation humaine 2 : le graphe se met en pause avant l'export final,
+        # et run.py demande la décision à l'utilisateur (comme pour le corpus).
+        interrupt_on={
+            "export_review_markdown": {"allowed_decisions": ["approve", "reject"]},
+        },
         checkpointer=InMemorySaver(),
     )
