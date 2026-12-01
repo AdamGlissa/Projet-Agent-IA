@@ -1,4 +1,7 @@
-"""The 2 tools of the Researcher. RUN_DIR is set by run.py at startup."""
+"""The tools of the crew: 2 for the Researcher, 1 for the orchestrator.
+
+RUN_DIR is set by run.py at startup.
+"""
 import json
 import threading
 from pathlib import Path
@@ -6,6 +9,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 
 from tools.arxiv_search import search_arxiv as _search_arxiv
+from tools.export_review import export_review
 from tools.indexing import index_corpus
 
 RUN_DIR: Path | None = None
@@ -61,4 +65,27 @@ def submit_corpus_for_review(paper_ids: list[str], rationale: str) -> str:
     msg = f"Corpus approved and indexed: {report['indexed']} ({report['chunks']} chunks)."
     if unknown:
         msg += f" Ignored unknown ids: {unknown}."
+    return msg
+
+
+@tool("export_review_markdown")
+def export_review_markdown(rationale: str) -> str:
+    """Export the validated summary: writes output/review.md and output/references.bib.
+    Call it once, after the reviewer validated resume.md. rationale: one line on what is exported."""
+    # Runs only after the user approved the call (interrupt_on). `rationale` is
+    # not used here: it is what the user reads at the approval prompt.
+    run_dir = _run_dir()
+    try:
+        report = export_review(run_dir)
+    except (FileNotFoundError, ValueError) as exc:  # ValueError also covers a broken corpus.json
+        return f"Export failed: {exc}"
+    msg = (
+        f"Exported {report['review'].relative_to(run_dir).as_posix()} and "
+        f"{report['bib'].relative_to(run_dir).as_posix()} in {run_dir} "
+        f"({len(report['cited'])} references)."
+    )
+    if report["whole_corpus"]:
+        msg += " No citation recognized in resume.md: every approved paper was included."
+    elif report["uncited"]:
+        msg += f" Left out, not cited in the summary: {report['uncited']}."
     return msg
