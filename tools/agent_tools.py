@@ -1,0 +1,64 @@
+"""The 2 tools of the Researcher. RUN_DIR is set by run.py at startup."""
+import json
+import threading
+from pathlib import Path
+
+from langchain_core.tools import tool
+
+from tools.arxiv_search import search_arxiv as _search_arxiv
+from tools.indexing import index_corpus
+
+RUN_DIR: Path | None = None
+_seen_lock = threading.Lock()  # the model may call search_arxiv several times in parallel
+
+
+def _run_dir() -> Path:
+    """Return the folder of the current run (set by run.py)."""
+    if RUN_DIR is None:
+        raise RuntimeError("RUN_DIR is not set: start the agent with run.py")
+    return RUN_DIR
+
+
+def _seen_path() -> Path:
+    return _run_dir() / "search_results.json"
+
+
+def _load_seen() -> dict:
+    p = _seen_path()
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+@tool("search_arxiv")
+def search_arxiv(query: str, max_results: int = 15) -> str:
+    """Search arXiv papers. Returns id, title, year and a short abstract per paper.
+    Example: search_arxiv("contrastive learning image representation", 15)"""
+    papers = _search_arxiv(query, max_results)
+    with _seen_lock:
+        seen = _load_seen()
+        seen.update({p["arxiv_id"]: p for p in papers})
+        _seen_path().write_text(json.dumps(seen, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not papers:
+        return "No paper found. Try other keywords or fewer words."
+    return "\n".join(
+        f"[{p['arxiv_id']}] {p['title']} ({p['year']}): {p['abstract'][:400]}..." for p in papers
+    )
+
+
+@tool("submit_corpus_for_review")
+def submit_corpus_for_review(paper_ids: list[str], rationale: str) -> str:
+    """Submit your final selection of papers to the user for approval.
+    Call it when the selection is final; again only if the user rejected it. rationale: one line per paper."""
+    # Runs only after the user approved or edited the call (interrupt_on).
+    run_dir = _run_dir()
+    seen = _load_seen()
+    papers = [seen[i] for i in paper_ids if i in seen]
+    unknown = [i for i in paper_ids if i not in seen]
+    if not papers:
+        return f"None of these ids come from search_arxiv: {unknown}. Search first, then submit real ids."
+    (run_dir / "corpus.json").write_text(json.dumps(papers, ensure_ascii=False, indent=2), encoding="utf-8")
+    report = index_corpus(papers, run_id=run_dir.name)
+    (run_dir / "index_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    msg = f"Corpus approved and indexed: {report['indexed']} ({report['chunks']} chunks)."
+    if unknown:
+        msg += f" Ignored unknown ids: {unknown}."
+    return msg

@@ -7,6 +7,7 @@ elles disent quand utiliser le subagent, pas seulement ce qu'il est.
 from deepagents import SubAgent
 
 from system_prompts import load_prompt
+from tools.agent_tools import search_arxiv, submit_corpus_for_review
 
 researcher: SubAgent = {
     "name": "researcher",
@@ -16,6 +17,12 @@ researcher: SubAgent = {
         "rédaction. Écrit ses notes dans notes_recherche.md."
     ),
     "system_prompt": load_prompt("researcher"),
+    "tools": [search_arxiv, submit_corpus_for_review],
+    # Validation humaine : le graphe se met en pause avant d'exécuter cet outil,
+    # et run.py demande la décision à l'utilisateur.
+    "interrupt_on": {
+        "submit_corpus_for_review": {"allowed_decisions": ["approve", "edit", "reject"]},
+    },
 }
 
 writer: SubAgent = {

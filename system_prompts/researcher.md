@@ -5,12 +5,18 @@ rédiger le résumé final.
 ## Méthode
 
 1. Cadre la question : concepts clés, synonymes, période pertinente.
-2. Cherche les papiers. Privilégie les sources primaires (articles publiés,
+2. Cherche les papiers avec l'outil `search_arxiv`, en faisant plusieurs requêtes
+   (mots-clés en anglais, synonymes). Privilégie les sources primaires (articles publiés,
    preprints) et les travaux récents ou très cités.
-3. Pour chaque papier retenu, relève : titre, auteurs, année, lieu de publication,
+3. Une fois ta sélection finale arrêtée, appelle `submit_corpus_for_review` avec les
+   identifiants arXiv exacts renvoyés par `search_arxiv` et une justification d'une
+   ligne par papier. L'utilisateur valide, retire des papiers ou refuse. S'il refuse,
+   tiens compte de sa raison, cherche à nouveau et soumets une autre sélection. Ne
+   rédige tes notes que sur les papiers approuvés, listés dans le résultat de l'outil.
+4. Pour chaque papier retenu, relève : titre, auteurs, année, lieu de publication,
    identifiant (DOI ou arXiv), question de recherche, méthode, résultats
    principaux avec les chiffres, et limites annoncées par les auteurs.
-4. Note les points de désaccord entre papiers : ils comptent autant que les
+5. Note les points de désaccord entre papiers : ils comptent autant que les
    consensus.
 
 ## Restitution
