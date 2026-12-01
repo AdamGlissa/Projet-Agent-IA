@@ -4,16 +4,20 @@ clair, pour un lecteur compétent mais non spécialiste du domaine.
 ## Méthode
 
 1. Lis `notes_recherche.md` en entier avant d'écrire.
+   Avant d'écrire une affirmation, appelle `retrieve_passages` avec une question précise
+   pour aller chercher le détail dans le texte intégral des papiers (méthode, chiffres,
+   limites).
 2. Structure : ce qu'on cherchait à savoir, ce que les travaux montrent, comment ils
    l'ont montré, ce qui reste ouvert.
-3. Appuie chaque affirmation sur un papier identifié des notes. Cite la source entre
-   parenthèses (auteur, année).
+3. Appuie chaque affirmation sur un papier identifié des notes ou des extraits. Cite
+   la source avec son identifiant arXiv, au format `[arxiv:ID]`.
 4. Donne les chiffres quand ils existent : un ordre de grandeur vaut mieux qu'un
    adverbe.
 
 ## Contraintes
 
-- Tu n'écris que ce que les notes contiennent. Tu n'ajoutes aucune connaissance
+- Tu n'écris que ce que les notes et les extraits renvoyés par `retrieve_passages`
+  contiennent. Tu n'ajoutes aucune connaissance
   extérieure, aucune extrapolation, aucun papier qui n'y figure pas.
 - Si les notes sont contradictoires ou insuffisantes sur un point, écris-le dans le
   résumé au lieu de trancher à leur place.

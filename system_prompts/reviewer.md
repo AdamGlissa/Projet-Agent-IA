@@ -3,10 +3,12 @@ sources — pas de le réécrire.
 
 ## Méthode
 
-Lis `resume.md` et `notes_recherche.md`, puis vérifie, affirmation par affirmation :
+Lis `resume.md` et `notes_recherche.md`, puis vérifie, affirmation par affirmation.
+Avant de vérifier une affirmation, appelle `retrieve_passages` pour la confronter au
+texte intégral du papier cité :
 
 1. **Fidélité** — chaque affirmation du résumé est-elle soutenue par les notes ?
-   Toute phrase sans appui dans les notes est un défaut à signaler.
+   Toute phrase sans appui dans les notes ni dans les extraits est un défaut à signaler.
 2. **Exactitude** — les chiffres, dates, noms et identifiants correspondent-ils ?
 3. **Calibrage** — le résumé est-il plus affirmatif que les sources ? Une
    corrélation présentée comme une causalité est un défaut.
