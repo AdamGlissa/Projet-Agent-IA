@@ -5,13 +5,13 @@ validated and the user approved for export.
 
 1. Read `resume.md` (the writer's summary) and `corpus.json` (the corpus the
    user approved at HITL 1).
-2. Decide which papers the summary really cites. The writer cites "(author,
-   year)", not arXiv ids, so a paper counts as cited when its arXiv id, its
-   exact title or its first author's family name appears in the text. Two 2020
-   papers whose first author is named Chen are indistinguishable in a
-   "(Chen, 2020)" citation, so the test stays deliberately inclusive: one extra
-   entry in the bibliography is a lesser fault than a reference that is cited
-   but missing.
+2. Decide which papers the summary really cites. The writer cites [arxiv:ID]; 
+   - citations outside the approved corpus block the export -, not arXiv ids, 
+   so a paper counts as cited when its arXiv id, its exact title or its first 
+   author's family name appears in the text. Two 2020 papers whose first author 
+   is named Chen are indistinguishable in a "(Chen, 2020)" citation, so the test
+   stays deliberately inclusive: one extra entry in the bibliography is a lesser 
+   fault than a reference that is cited but missing.
 3. Give each cited paper a BibTeX key (`lee2025similarities`) and write the two
    files side by side in `<run_dir>/output/`.
 """
@@ -69,6 +69,18 @@ def _surname(author: str) -> str:
 
 
 # --------------------------------------------------------------------------- citation detection
+
+# "arxiv:2002.05709", "arXiv: 2002.05709v2" or an old-style id "arxiv:hep-th/9901001".
+_ARXIV_CITATION = re.compile(
+    r"arxiv:\s*(\d{4}\.\d{4,5}|[a-z\-]+(?:\.[a-z]{2})?/\d{7})(?:v\d+)?", re.IGNORECASE
+)
+
+
+def unknown_citations(summary: str, papers: list[dict]) -> list[str]:
+    """arXiv ids cited in `summary` that are not in the approved corpus, in order of appearance."""
+    known = {str(p.get("arxiv_id", "")).lower() for p in papers}
+    cited = dict.fromkeys(match.lower() for match in _ARXIV_CITATION.findall(summary))
+    return [arxiv_id for arxiv_id in cited if arxiv_id not in known]
 
 def _mentions_author(surname: str, year: int | str, haystack: str) -> bool:
     """True if `haystack` names this author, as "(Chen, 2020)" or "Chen et al."."""
@@ -221,7 +233,8 @@ def export_review(run_dir: Path) -> dict:
 
     Raises:
         FileNotFoundError: If `resume.md` or `corpus.json` is missing or empty.
-        ValueError: If `corpus.json` holds no usable paper.
+        ValueError: If `corpus.json` holds no usable paper, or if `resume.md` cites
+        an arXiv id that is not in the approved corpus (nothing is written).
     """
     summary = _read_required(run_dir / "resume.md", "the writer must write the summary first")
     raw_corpus = _read_required(
@@ -232,6 +245,14 @@ def export_review(run_dir: Path) -> dict:
     papers = [p for p in corpus if isinstance(p, dict)] if isinstance(corpus, list) else []
     if not papers:
         raise ValueError("corpus.json holds no paper: nothing to cite")
+
+    unknown = unknown_citations(summary, papers)
+    if unknown:
+        raise ValueError(
+            f"resume.md cites papers that are not in the approved corpus: {unknown}. "
+            "Nothing was exported. Ask the writer to remove these citations or replace "
+            "them with papers of the corpus, then call export_review_markdown again."
+        )
 
     cited, uncited = split_cited(papers, summary)
     whole_corpus = not cited
