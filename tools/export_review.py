@@ -5,12 +5,11 @@ validated and the user approved for export.
 
 1. Read `resume.md` (the writer's summary) and `corpus.json` (the corpus the
    user approved at HITL 1).
-2. Decide which papers the summary really cites. The writer cites [arxiv:ID]; 
-   - citations outside the approved corpus block the export -, not arXiv ids, 
-   so a paper counts as cited when its arXiv id, its exact title or its first 
-   author's family name appears in the text. Two 2020 papers whose first author 
-   is named Chen are indistinguishable in a "(Chen, 2020)" citation, so the test
-   stays deliberately inclusive: one extra entry in the bibliography is a lesser 
+2. Refuse the export if the summary cites an arXiv id that is not in the
+   approved corpus (`[arxiv:ID]` format): nothing is written in that case.
+   Then decide which papers the summary really cites: its arXiv id, or as a
+   safety net its exact title or its first author's family name. This fallback
+   stays deliberately inclusive: one extra entry in the bibliography is a lesser
    fault than a reference that is cited but missing.
 3. Give each cited paper a BibTeX key (`lee2025similarities`) and write the two
    files side by side in `<run_dir>/output/`.
