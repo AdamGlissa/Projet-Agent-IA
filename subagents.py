@@ -7,7 +7,7 @@ elles disent quand utiliser le subagent, pas seulement ce qu'il est.
 from deepagents import SubAgent
 
 from system_prompts import load_prompt
-from tools.agent_tools import search_arxiv, submit_corpus_for_review
+from tools.agent_tools import retrieve_passages, search_arxiv, submit_corpus_for_review
 
 
 researcher: SubAgent = {
@@ -32,6 +32,7 @@ writer: SubAgent = {
         "après relecture. À utiliser une fois la recherche faite. Écrit resume.md."
     ),
     "system_prompt": load_prompt("writer"),
+    "tools": [retrieve_passages],
 }
 
 reviewer: SubAgent = {
@@ -42,6 +43,7 @@ reviewer: SubAgent = {
         "chaque rédaction. Rend son verdict dans review.md."
     ),
     "system_prompt": load_prompt("reviewer"),
+    "tools": [retrieve_passages],
 }
 
 SUBAGENTS: list[SubAgent] = [researcher, writer, reviewer]
