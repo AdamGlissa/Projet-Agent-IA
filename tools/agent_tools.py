@@ -1,5 +1,6 @@
 """Agent tools: search_arxiv and submit_corpus_for_review (Researcher), retrieve_passages
-(Writer, Reviewer), export_review_markdown (orchestrator). RUN_DIR is set by run.py at startup."""
+(Writer, Reviewer), check_citations (Reviewer), export_review_markdown (orchestrator).
+RUN_DIR is set by run.py at startup."""
 import json
 import threading
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 
 from tools.arxiv_search import search_arxiv as _search_arxiv
-from tools.export_review import export_review
+from tools.export_review import cited_arxiv_ids, export_review, unknown_citations
 from tools.indexing import embed_texts, get_collection, index_corpus
 
 RUN_DIR: Path | None = None
@@ -133,3 +134,44 @@ def retrieve_passages(query: str, k: int = 5) -> str:
             f"distance {dist:.2f}):\n{excerpt}..."
         )
     return "\n\n".join(lines)
+
+
+@tool("check_citations")
+def check_citations() -> str:
+    """Check every [arxiv:ID] citation of resume.md against the approved corpus (corpus.json).
+    Reports citations outside the corpus (made up: blocking defect) and approved papers never
+    cited. Takes no argument. Call it first, before writing your verdict."""
+    # Same check as the export (unknown_citations), run during the review loop so a
+    # made-up citation is fixed by the writer before the user is asked to approve the export.
+    run_dir = _run_dir()
+    resume = run_dir / "resume.md"
+    corpus_file = run_dir / "corpus.json"
+    if not resume.is_file() or not resume.read_text(encoding="utf-8").strip():
+        return "resume.md is missing or empty: verdict À CORRIGER, the writer must write it first."
+    if not corpus_file.is_file():
+        return "corpus.json is missing: the corpus was never approved, so no citation can be checked."
+    try:
+        papers = [p for p in json.loads(corpus_file.read_text(encoding="utf-8")) if isinstance(p, dict)]
+    except (ValueError, TypeError) as exc:
+        return f"corpus.json is unreadable ({exc}): citations cannot be checked."
+
+    summary = resume.read_text(encoding="utf-8")
+    cited = cited_arxiv_ids(summary)
+    if not cited:
+        return (
+            "resume.md contains no [arxiv:ID] citation. BLOCKING defect: every claim must cite "
+            "its paper as [arxiv:ID]."
+        )
+    unknown = unknown_citations(summary, papers)
+    never_cited = [p["arxiv_id"] for p in papers if p.get("arxiv_id", "").lower() not in cited]
+    lines = [f"{len(cited) - len(unknown)} valid citation(s) of approved papers."]
+    if unknown:
+        lines.append(
+            f"BLOCKING: citations outside the approved corpus (made up or external): {unknown}. "
+            "Verdict À CORRIGER: the writer must remove them or replace them with approved papers."
+        )
+    else:
+        lines.append("No citation outside the approved corpus.")
+    if never_cited:
+        lines.append(f"Approved papers never cited (completeness, minor unless central): {never_cited}.")
+    return "\n".join(lines)

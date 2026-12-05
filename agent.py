@@ -14,12 +14,13 @@ from langgraph.checkpoint.memory import InMemorySaver
 from subagents import SUBAGENTS
 from system_prompts import load_prompt
 from tools.agent_tools import export_review_markdown
+from tools.guards import RevisionLimit
 
 from langchain.chat_models import init_chat_model
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)  # le .env l'emporte sur les variables du terminal
 
 MODEL = init_chat_model(
     model="qwen2.5:3b",
@@ -43,5 +44,7 @@ def build_agent(run_dir: Path):
         interrupt_on={
             "export_review_markdown": {"allowed_decisions": ["approve", "reject"]},
         },
+        # Limite de révisions garantie par le code : 1 rédaction + 2 révisions.
+        middleware=[RevisionLimit()],
         checkpointer=InMemorySaver(),
     )

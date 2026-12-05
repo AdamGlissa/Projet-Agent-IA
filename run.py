@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()  # avant le reste : LangSmith doit voir les variables du .env
+load_dotenv(override=True)  # avant le reste, et le .env l'emporte sur le terminal (LangSmith)
 
 from langchain_core.runnables import RunnableConfig  # noqa: E402
 from langgraph.types import Command  # noqa: E402
@@ -21,7 +21,7 @@ run_dir.mkdir(parents=True)
 agent_tools.RUN_DIR = run_dir
 
 agent = build_agent(run_dir)
-config: RunnableConfig = {"configurable": {"thread_id": run_id}, "recursion_limit": 100}
+config: RunnableConfig = {"configurable": {"thread_id": run_id}, "recursion_limit": 60}  # safety net; RevisionLimit stops loops first
 start = time.monotonic()
 
 
@@ -60,8 +60,35 @@ def run_agent(agent_input):
 state = run_agent({"messages": [{"role": "user", "content": question}]})
 
 
+def show_draft() -> None:
+    """At the export approval, show what is about to be exported."""
+    for name, max_lines in (("resume.md", 40), ("review.md", 8)):
+        path = run_dir / name
+        print(f"\n--- {name} ---")
+        if not path.exists():
+            print("(missing)")
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        print("\n".join(lines[:max_lines]))
+        if len(lines) > max_lines:
+            print(f"... ({len(lines) - max_lines} more lines in {path})")
+
+
 def ask_decision(request: dict) -> dict:
     """Show one pending tool call and return the user's decision."""
+    if request["name"] == "export_review_markdown":
+        # HITL 2: the user must see the draft and the reviewer's verdict before approving.
+        print("\n=== Approval needed: export the final review ===")
+        show_draft()
+        print(f"\nRationale: {request['args'].get('rationale', '')}")
+        while True:
+            choice = input("[a]pprove export / [r]eject: ").strip().lower()
+            if choice == "a":
+                return {"type": "approve"}
+            if choice == "r":
+                return {"type": "reject", "message": input("What must change? ")}
+            print("Please answer a or r.")  # export only allows approve / reject (agent.py)
+
     ids = request["args"].get("paper_ids", [])
     seen_file = run_dir / "search_results.json"
     seen = json.loads(seen_file.read_text(encoding="utf-8")) if seen_file.exists() else {}

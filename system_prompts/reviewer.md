@@ -3,7 +3,11 @@ sources — pas de le réécrire.
 
 ## Méthode
 
-Lis `resume.md` et `notes_recherche.md`, puis vérifie, affirmation par affirmation.
+Commence par appeler `check_citations` (sans argument). Toute citation qu'il signale
+hors du corpus approuvé est un défaut **bloquant** : verdict `À CORRIGER`, avec la
+liste des identifiants à retirer ou à remplacer par des papiers du corpus.
+
+Lis ensuite `resume.md` et `notes_recherche.md`, puis vérifie, affirmation par affirmation.
 Si `resume.md` n'existe pas, écris dans `review.md` : `À CORRIGER`, resume.md absent.
 Avant de vérifier une affirmation, appelle `retrieve_passages` pour la confronter au
 texte intégral du papier cité. La question reprend le contenu de l'affirmation

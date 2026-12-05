@@ -75,11 +75,18 @@ _ARXIV_CITATION = re.compile(
 )
 
 
+def cited_arxiv_ids(summary: str) -> list[str]:
+    """Every arXiv id cited as `arxiv:ID` in `summary`, without duplicates, in order of appearance."""
+    return list(dict.fromkeys(match.lower() for match in _ARXIV_CITATION.findall(summary)))
+
+
 def unknown_citations(summary: str, papers: list[dict]) -> list[str]:
-    """arXiv ids cited in `summary` that are not in the approved corpus, in order of appearance."""
+    """arXiv ids cited in `summary` that are not in the approved corpus, in order of appearance.
+
+    The reviewer runs the same check earlier, with the `check_citations` tool.
+    """
     known = {str(p.get("arxiv_id", "")).lower() for p in papers}
-    cited = dict.fromkeys(match.lower() for match in _ARXIV_CITATION.findall(summary))
-    return [arxiv_id for arxiv_id in cited if arxiv_id not in known]
+    return [arxiv_id for arxiv_id in cited_arxiv_ids(summary) if arxiv_id not in known]
 
 def _mentions_author(surname: str, year: int | str, haystack: str) -> bool:
     """True if `haystack` names this author, as "(Chen, 2020)" or "Chen et al."."""
