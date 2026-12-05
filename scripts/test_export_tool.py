@@ -192,7 +192,16 @@ def main() -> None:
         print(f"   report: {report['cited']} whole_corpus={report['whole_corpus']}")
         assert report["whole_corpus"] and len(report["cited"]) == len(CORPUS)
 
-    print("\n5) two papers that would share a key get distinct ones")
+        print("\n5) made-up citation -> export refused, nothing written")
+        fake = Path(tmp) / "fake"
+        fake.mkdir()
+        seed(fake, resume=RESUME + "\nUn résultat inventé [arxiv:1999.99999].\n")
+        _, tool_messages = drive(fake, {"type": "approve"})
+        print(f"   tool said: {tool_messages[-1]}")
+        assert "Export failed" in tool_messages[-1] and "1999.99999" in tool_messages[-1]
+        assert not (fake / "output").exists(), "a review with a made-up citation was exported"
+
+    print("\n6) two papers that would share a key get distinct ones")
     twins = [dict(CORPUS[0], arxiv_id="2506.09781"), dict(CORPUS[0], arxiv_id="2401.00001")]
     keys = [key for key, _ in bibtex_entries(twins)]
     print(f"   keys: {keys}")

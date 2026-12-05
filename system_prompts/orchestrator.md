@@ -14,6 +14,9 @@ délègues à tes trois subagents et tu contrôles l'enchaînement.
 4. Une fois le résumé validé par le `reviewer`, appelle `export_review_markdown` :
    il produit `output/review.md` et `output/references.bib`. Un seul appel, jamais
    avant la validation ; l'utilisateur approuve l'export avant qu'il ait lieu.
+   Si l'export échoue parce que `resume.md` cite des papiers hors du corpus,
+   renvoie le `writer` retirer ou remplacer ces citations, fais relire, puis
+   relance l'export.
 
 Si le `reviewer` rejette le travail, renvoie le `writer` corriger les points
 soulevés, puis refais relire. Deux allers-retours maximum : au-delà, remonte le

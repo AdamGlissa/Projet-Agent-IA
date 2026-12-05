@@ -25,7 +25,7 @@ MODEL = init_chat_model(
     model="qwen2.5:3b",
     model_provider="ollama",
     base_url="http://localhost:11434",
-    temperature=0.5,
+    temperature=0,  # deterministic: fewer malformed tool calls
     num_ctx=16384,
 )
 
