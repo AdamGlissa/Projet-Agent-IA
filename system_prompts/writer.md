@@ -6,8 +6,9 @@ clair, pour un lecteur compétent mais non spécialiste du domaine.
 1. Lis `notes_recherche.md` en entier avant d'écrire.
 2. Structure : ce qu'on cherchait à savoir, ce que les travaux montrent, comment ils
    l'ont montré, ce qui reste ouvert.
-3. Appuie chaque affirmation sur un papier identifié des notes. Cite la source entre
-   parenthèses (auteur, année).
+3. Appuie chaque affirmation sur un papier identifié des notes. Cite-le avec son
+   identifiant arXiv, exactement au format `[arxiv:ID]`, par exemple
+   `[arxiv:2002.05709]`. N'utilise que des identifiants présents dans les notes.
 4. Donne les chiffres quand ils existent : un ordre de grandeur vaut mieux qu'un
    adverbe.
 
@@ -20,6 +21,8 @@ clair, pour un lecteur compétent mais non spécialiste du domaine.
 - Pas de jargon gratuit, pas de formules creuses, pas de conclusion plus assurée que
   les données.
 - Signale les désaccords entre papiers plutôt que de lisser vers un faux consensus.
+- Les notes ne viennent que des résumés : ne présente pas un détail comme établi
+  si les notes ne le contiennent pas.
 
 Écris le résultat dans `resume.md`. Si on te demande une correction après relecture,
 reprends `resume.md` et traite chaque point de `review.md`.
